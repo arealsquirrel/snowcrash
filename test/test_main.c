@@ -1,20 +1,23 @@
 
+#include "snowcrash/allocator.h"
+#include "test_allocator.h"
+#include <math.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <cmocka.h>
 
 #include <snowcrash/core.h>
-
-/* A test case that does nothing and succeeds. */
-static void null_test_success(void **state) {
-    (void) state; /* unused */
-}
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 int main(void) {
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test(null_test_success),
-    };
+	const struct CMUnitTest allocator[] = {
+		cmocka_unit_test(test_slab_allocator)
+	};
 
-    return cmocka_run_group_tests(tests, NULL, NULL);
+	int failed = cmocka_run_group_tests_name("Allocator", allocator, NULL, NULL);
+
+    return failed;
 }

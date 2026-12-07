@@ -1,5 +1,5 @@
 
-project('snowcrash engine', 'c')
+project('snowcrash engine', ['c', 'cpp'])
 
 project_includes = []
 project_deps = []
