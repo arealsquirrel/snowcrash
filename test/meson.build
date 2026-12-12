@@ -13,6 +13,7 @@ bench_exe = executable(
   'my_benchmark',
   'benchmark_allocator.cpp',
   include_directories : project_includes,
+  cpp_args : ['-O3', '-march=native', '-DNDEBUG'],
   dependencies : [dependency('benchmark'), dependency('benchmark_main')] + project_deps,
   link_with: project_links
 )

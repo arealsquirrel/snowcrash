@@ -20,14 +20,27 @@ struct SlabAllocator {
 
 	uint16_t active_objects;
 	uint16_t slab_count;
+	uint16_t sys_page_size;
+};
+
+struct SlabAllocatorHeader {
+	struct Slab *slab;
+	struct SlabAllocatorHeader *next;
 };
 
 struct Slab {
 	struct Slab *back;
 	struct Slab *next;
+	uint8_t allocated_count;
+
+	/*
+	 * we are using a modified free list, where we allocate new blocks
+	 * and headers when the free list runs out so we don't have the upfront
+	 * O(n) operation of allocating all the headers
+	 */
+	struct SlabAllocatorHeader *free_list;
 
 	uint8_t flags;
-	uint32_t available_bits;
 	uintptr_t *memory;
 };
 

@@ -13,26 +13,23 @@ void test_slab_allocator(void **state) {
 	
 	struct SlabAllocator alloc;
 	scCreateSlabAllocator(&alloc, 32); // slabs are 320 in size
-	
-	for (int x = 0; x < 40; x++) {
-		scSlabAllocatorAllocate(&alloc);
+
+	for (int x = 0; x < 10; x++) {
+		void *mem = scSlabAllocatorAllocate(&alloc);
+		memset(mem, 0xFF,32);
 	}
 
 	for(struct Slab *s = alloc.empty_list; s != NULL; s = s->back) {
-		printf("empty: %p:%b\n", s, s->available_bits);
+		printf("empty: %p:%i\n", s, s->allocated_count);
 	}
 
 	for(struct Slab *s = alloc.partial_list; s != NULL; s = s->back) {
-		printf("partial: %p:%b\n",s, s->available_bits);
+		printf("partial: %p:%i\n",s, s->allocated_count);
 	}
 
 	for(struct Slab *s = alloc.full_list; s != NULL; s = s->back) {
-		printf("full: %p:%b\n",s, s->available_bits);
+		printf("full: %p: back %p\n",s, s->back);
 	}
-
-	char str[128];
-	scAllocatorToString(&alloc, 128, str);
-	printf("%s\n", str);
 
 	scDestroySlabAllocator(&alloc);
 

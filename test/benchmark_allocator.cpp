@@ -1,5 +1,7 @@
 
 
+#include <cstring>
+
 extern "C" {
 	#include "snowcrash/allocator.h"
 }
@@ -13,19 +15,22 @@ static void BM_SlabAllocation(benchmark::State& state) {
 	scCreateSlabAllocator(&alloc, 32); // slabs are 320 in size
 
 	for (auto _ : state) {
-		scSlabAllocatorAllocate(&alloc);
+		void *m = scSlabAllocatorAllocate(&alloc);
+		memset(m, 0xFF, 32);
 	}
+
+	scDestroySlabAllocator(&alloc);
 }
 
 static void BM_MallocFree(benchmark::State& state) {
 	for (auto _ : state) {
 		void *m = malloc(32);
-		((char*)m)[0] = 'a';
+		memset(m, 0xFF, 32);
 	}
 }
 
-BENCHMARK(BM_SlabAllocation);
-BENCHMARK(BM_MallocFree);
+BENCHMARK(BM_SlabAllocation)->Range(8, 8<<10);
+BENCHMARK(BM_MallocFree)->Range(8, 8<<10);
 
 // Only include this if you are NOT linking benchmark_main_dep
 BENCHMARK_MAIN();
