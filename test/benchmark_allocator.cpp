@@ -3,7 +3,7 @@
 #include <cstring>
 
 extern "C" {
-	#include "snowcrash/allocator.h"
+	#include "snowcrash/slab_allocator.h"
 }
 
 #include <benchmark/benchmark.h>
@@ -11,7 +11,7 @@ extern "C" {
 
 static void BM_SlabAllocation(benchmark::State& state) {
 
-	struct SlabAllocator alloc;
+	struct ScSlabAllocator alloc;
 	scCreateSlabAllocator(&alloc, 32); // slabs are 320 in size
 
 	for (auto _ : state) {

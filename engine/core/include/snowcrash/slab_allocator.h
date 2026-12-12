@@ -4,16 +4,16 @@
 #include <stddef.h>
 #include <stdint.h>
 
-enum SlabFlags {
+enum ScSlabFlags {
 	SLAB_FLAG_PARTIAL = 0,
 	SLAB_FLAG_FULL = 1,
 	SLAB_FLAG_FREE = 2
 };
 
-struct SlabAllocator {
-	struct Slab *partial_list;
-	struct Slab *full_list;
-	struct Slab *empty_list;
+struct ScSlabAllocator {
+	struct ScSlab *partial_list;
+	struct ScSlab *full_list;
+	struct ScSlab *empty_list;
 
 	uint16_t object_size;
 	uint8_t  objects_per_slab;
@@ -23,14 +23,14 @@ struct SlabAllocator {
 	uint16_t sys_page_size;
 };
 
-struct SlabAllocatorHeader {
-	struct Slab *slab;
-	struct SlabAllocatorHeader *next;
+struct ScSlabAllocatorHeader {
+	struct ScSlab *slab;
+	struct ScSlabAllocatorHeader *next;
 };
 
-struct Slab {
-	struct Slab *back;
-	struct Slab *next;
+struct ScSlab {
+	struct ScSlab *back;
+	struct ScSlab *next;
 	uint8_t allocated_count;
 
 	/*
@@ -38,7 +38,7 @@ struct Slab {
 	 * and headers when the free list runs out so we don't have the upfront
 	 * O(n) operation of allocating all the headers
 	 */
-	struct SlabAllocatorHeader *free_list;
+	struct ScSlabAllocatorHeader *free_list;
 
 	uint8_t flags;
 	uintptr_t *memory;
@@ -49,53 +49,53 @@ struct Slab {
  * 	object_size = the size of the object we are slabing
  */
 void scCreateSlabAllocator(
-		struct SlabAllocator *alloc, size_t object_size);
+		struct ScSlabAllocator *alloc, size_t object_size);
 
 /**
  * creates a new slab empty on the slab allocator
  */
-struct Slab *scSlabAllocatorNewSlab(
-		struct SlabAllocator *alloc);
+struct ScSlab *scSlabAllocatorNewSlab(
+		struct ScSlabAllocator *alloc);
 
 /**
  * destroys a slab on the slab allocator
  */
 void scSlabAllocatorDestroySlab(
-		struct SlabAllocator *alloc, struct Slab *slab);
+		struct ScSlabAllocator *alloc, struct ScSlab *slab);
 
 /**
  * uses the memory adress of an allocation to find
  * the given slab it uses
  */
-struct Slab *scSlabAllocatorGetSlab(
-		struct SlabAllocator *alloc, void *mem);
+struct ScSlab *scSlabAllocatorGetSlab(
+		struct ScSlabAllocator *alloc, void *mem);
 
 /**
  * allocates memory to a slab
  */
 void *scSlabAllocatorAllocate(
-		struct SlabAllocator *alloc);
+		struct ScSlabAllocator *alloc);
 
 /**
  * allocates a block on a particular slab
  */
 void *scSlabAllocatorAllocateOnSlab(
-		struct SlabAllocator *alloc, struct Slab *slab);
+		struct ScSlabAllocator *alloc, struct ScSlab *slab);
 
 /**
  * frees a block on a particular slab
  */
 void scSlabAllocatorFreeOnSlab(
-		struct SlabAllocator *alloc, struct Slab *slab, void *mem);
+		struct ScSlabAllocator *alloc, struct ScSlab *slab, void *mem);
 
 /**
  * frees memory on the slab
  */
 void scSlabAllocatorFree(
-		struct SlabAllocator *alloc, void* mem);
+		struct ScSlabAllocator *alloc, void* mem);
 
-void scDestroySlabAllocator(struct SlabAllocator *alloc);
+void scDestroySlabAllocator(struct ScSlabAllocator *alloc);
 
-void scAllocatorToString(struct SlabAllocator *alloc, size_t buf_size, char *str);
+void scAllocatorToString(struct ScSlabAllocator *alloc, size_t buf_size, char *str);
 
 #endif

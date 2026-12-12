@@ -1,5 +1,5 @@
 
-#include <snowcrash/allocator.h>
+#include <snowcrash/slab_allocator.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -10,31 +10,31 @@
 #include <unistd.h>
 
 void scCreateSlabAllocator(
-		struct SlabAllocator *alloc, size_t object_size) {
+		struct ScSlabAllocator *alloc, size_t object_size) {
 
 	alloc->object_size = object_size;
 	alloc->sys_page_size = sysconf(_SC_PAGESIZE);
-	alloc->objects_per_slab = (alloc->sys_page_size - sizeof(struct Slab)) / (sizeof(struct SlabAllocatorHeader) + object_size);	
+	alloc->objects_per_slab = (alloc->sys_page_size - sizeof(struct ScSlab)) / (sizeof(struct ScSlabAllocatorHeader) + object_size);	
 	alloc->active_objects = 0;
 	alloc->partial_list = NULL;
 	alloc->full_list = NULL;
 	alloc->empty_list = NULL;
 }
 
-struct Slab *scSlabAllocatorNewSlab(
-		struct SlabAllocator *alloc) {
+struct ScSlab *scSlabAllocatorNewSlab(
+		struct ScSlabAllocator *alloc) {
 
 	char *mem = malloc(alloc->sys_page_size);
 	
-	struct Slab *slab = (struct Slab*)mem; // malloc(sizeof(struct Slab));
+	struct ScSlab *slab = (struct ScSlab*)mem; // malloc(sizeof(struct ScSlab));
 	slab->allocated_count = 0;
 	slab->flags = SLAB_FLAG_FREE;
-	slab->memory = (uintptr_t*)((uintptr_t)mem + sizeof(struct Slab)); 
-	slab->free_list = NULL; //(struct SlabAllocatorHeader*)slab->memory;
+	slab->memory = (uintptr_t*)((uintptr_t)mem + sizeof(struct ScSlab)); 
+	slab->free_list = NULL; //(struct ScSlabAllocatorHeader*)slab->memory;
 
 	// this is an o(n) operation
 	for(size_t i = 0; i < alloc->objects_per_slab; i++) {
-		struct SlabAllocatorHeader *header = (struct SlabAllocatorHeader*)((uintptr_t)slab->memory + (i * alloc->object_size));
+		struct ScSlabAllocatorHeader *header = (struct ScSlabAllocatorHeader*)((uintptr_t)slab->memory + (i * alloc->object_size));
 		header->slab = slab;
 		header->next = slab->free_list;
 		slab->free_list = header;
@@ -51,7 +51,7 @@ struct Slab *scSlabAllocatorNewSlab(
 	return slab;
 }
 
-void scSlabAllocatorDestroySlab(struct SlabAllocator *alloc, struct Slab *slab) {
+void scSlabAllocatorDestroySlab(struct ScSlabAllocator *alloc, struct ScSlab *slab) {
 	
 	// remove it from whatever list its in and add it to the empty list
 	if(slab->back) slab->back->next = slab->next;
@@ -66,14 +66,14 @@ void scSlabAllocatorDestroySlab(struct SlabAllocator *alloc, struct Slab *slab) 
 }
 
 void *scSlabAllocatorAllocateOnSlab(
-		struct SlabAllocator *alloc, struct Slab *slab) {
+		struct ScSlabAllocator *alloc, struct ScSlab *slab) {
 	
 	if(slab->flags == SLAB_FLAG_FULL) { 
 		return NULL;
 	}
 
 	// we doing page allocator under the hood now
-	struct SlabAllocatorHeader *header = slab->free_list;
+	struct ScSlabAllocatorHeader *header = slab->free_list;
 	
 	if(header == NULL) {
 		printf("no free memory on slab\n");
@@ -109,19 +109,15 @@ void *scSlabAllocatorAllocateOnSlab(
 	}
 
 	slab->allocated_count++;
-	return (void*)((uintptr_t)header + sizeof(struct SlabAllocatorHeader)); 
-
-	slab->flags = SLAB_FLAG_FULL;
-	printf("no block!");
-	return NULL;
+	return (void*)((uintptr_t)header + sizeof(struct ScSlabAllocatorHeader)); 
 }
 
-struct Slab *scSlabAllocatorGetSlab(struct SlabAllocator *alloc, void *mem) {
-	struct SlabAllocatorHeader *header = (struct SlabAllocatorHeader*)((uintptr_t)mem - sizeof(struct SlabAllocatorHeader));
-	return (struct Slab*)header->slab;
+struct ScSlab *scSlabAllocatorGetSlab(struct ScSlabAllocator *alloc, void *mem) {
+	struct ScSlabAllocatorHeader *header = (struct ScSlabAllocatorHeader*)((uintptr_t)mem - sizeof(struct ScSlabAllocatorHeader));
+	return (struct ScSlab*)header->slab;
 }
 
-void *scSlabAllocatorAllocate(struct SlabAllocator *alloc) {
+void *scSlabAllocatorAllocate(struct ScSlabAllocator *alloc) {
 	if(alloc->empty_list != NULL) {
 		return scSlabAllocatorAllocateOnSlab(alloc, alloc->empty_list);
 	}
@@ -130,14 +126,14 @@ void *scSlabAllocatorAllocate(struct SlabAllocator *alloc) {
 		return scSlabAllocatorAllocateOnSlab(alloc, alloc->partial_list);
 	}
 
-	struct Slab *slab = scSlabAllocatorNewSlab(alloc);
+	struct ScSlab *slab = scSlabAllocatorNewSlab(alloc);
 	return scSlabAllocatorAllocateOnSlab(alloc, slab);
 }
 
-void scSlabAllocatorFree(struct SlabAllocator *alloc, void* mem) {
+void scSlabAllocatorFree(struct ScSlabAllocator *alloc, void* mem) {
 
-	struct Slab *slab = scSlabAllocatorGetSlab(alloc, mem);
-	struct SlabAllocatorHeader *header = (struct SlabAllocatorHeader*)((uintptr_t)mem - sizeof(struct SlabAllocatorHeader));
+	struct ScSlab *slab = scSlabAllocatorGetSlab(alloc, mem);
+	struct ScSlabAllocatorHeader *header = (struct ScSlabAllocatorHeader*)((uintptr_t)mem - sizeof(struct ScSlabAllocatorHeader));
 
 	header->next = slab->free_list;
 	slab->free_list = header;
@@ -167,27 +163,27 @@ void scSlabAllocatorFree(struct SlabAllocator *alloc, void* mem) {
 	}
 }
 
-void scDestroySlabAllocator(struct SlabAllocator *alloc) {
+void scDestroySlabAllocator(struct ScSlabAllocator *alloc) {
 	while(alloc->empty_list != NULL) {
-		struct Slab *s = alloc->empty_list;
+		struct ScSlab *s = alloc->empty_list;
 		alloc->empty_list = s->back;
 		free(s);
 	}
 
 	while(alloc->partial_list != NULL) {
-		struct Slab *s = alloc->partial_list;
+		struct ScSlab *s = alloc->partial_list;
 		alloc->partial_list = s->back;
 		free(s);
 	}
 
 	while(alloc->full_list != NULL) {
-		struct Slab *s = alloc->full_list;
+		struct ScSlab *s = alloc->full_list;
 		alloc->full_list = s->back;
 		free(s);
 	}
 }
 
-void scAllocatorToString(struct SlabAllocator *alloc, size_t buf_size, char *str) {
+void scAllocatorToString(struct ScSlabAllocator *alloc, size_t buf_size, char *str) {
 	snprintf(str, buf_size, 
 			"[active objects: %i, slabs: %i, obj size: %i, obj p slab: %u]", 
 			alloc->active_objects, alloc->slab_count, alloc->object_size, alloc->objects_per_slab);

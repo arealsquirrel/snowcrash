@@ -1,5 +1,5 @@
 
-#include "snowcrash/allocator.h"
+#include "snowcrash/slab_allocator.h"
 #include "test_allocator.h"
 #include <math.h>
 #include <stdarg.h>
