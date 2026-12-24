@@ -1,22 +1,26 @@
 
-cmocka_dep = dependency('cmocka', fallback : ['cmocka', 'cmocka_dep'])
+cmocka = dependency('cmocka')
 
-test_exe = executable(
-    'testing', 
-    ['test_main.c', 'test_allocator.c'], 
-    include_directories : project_includes,
-    dependencies : [cmocka_dep] + project_deps,
-    link_with: project_links
+tests = ['test_allocator']
+
+foreach name : tests
+  exe = executable('sc_tests',
+    [name + '.c'],
+    include_directories: sc_project_includes,
+    dependencies: [cmocka] + sc_project_deps,
+    link_with: sc_project_links
 )
+
+  test(name, exe, suite: 'memory')
+endforeach
 
 bench_exe = executable(
   'my_benchmark',
   'benchmark_allocator.cpp',
-  include_directories : project_includes,
+  include_directories : sc_project_includes,
   cpp_args : ['-O3', '-march=native', '-DNDEBUG'],
-  dependencies : [dependency('benchmark'), dependency('benchmark_main')] + project_deps,
-  link_with: project_links
+  dependencies : [dependency('benchmark'), dependency('benchmark_main')] + sc_project_deps,
+  link_with: sc_project_links
 )
 
 
-test('test', test_exe)

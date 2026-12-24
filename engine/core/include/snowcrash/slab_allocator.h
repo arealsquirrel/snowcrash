@@ -4,23 +4,22 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define SC_SLAB_ALLOC_PAGE_SIZE 1024*64
+
 enum ScSlabFlags {
 	SLAB_FLAG_PARTIAL = 0,
 	SLAB_FLAG_FULL = 1,
-	SLAB_FLAG_FREE = 2
 };
 
 struct ScSlabAllocator {
 	struct ScSlab *partial_list;
 	struct ScSlab *full_list;
-	struct ScSlab *empty_list;
 
 	uint16_t object_size;
 	uint8_t  objects_per_slab;
 
 	uint16_t active_objects;
 	uint16_t slab_count;
-	uint16_t sys_page_size;
 };
 
 struct ScSlabAllocatorHeader {

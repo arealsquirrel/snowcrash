@@ -12,5 +12,5 @@ core_library = library('sccore',
   c_args : ['-lm']
 )
 
-project_links += core_library
-project_includes += core_include
+sc_project_links += core_library
+sc_project_includes += core_include

@@ -1,9 +1,13 @@
 
-project('snowcrash engine', ['c', 'cpp'])
+project(
+  'snowcrash engine', 
+  ['c', 'cpp'],
+  default_options : ['c_std=c17']
+)
 
-project_includes = []
-project_deps = []
-project_links = []
+sc_project_includes = []
+sc_project_deps = []
+sc_project_links = []
 
 subdir('engine')
 subdir('test')
