@@ -4,12 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define SC_SLAB_ALLOC_PAGE_SIZE 1024*64
-
-enum ScSlabFlags {
-	SLAB_FLAG_PARTIAL = 0,
-	SLAB_FLAG_FULL = 1,
-};
+#define SC_SLAB_ALLOC_PAGE_SIZE 1024*16
 
 struct ScSlabAllocator {
 	struct ScSlab *partial_list;
@@ -23,7 +18,6 @@ struct ScSlabAllocator {
 };
 
 struct ScSlabAllocatorHeader {
-	struct ScSlab *slab;
 	struct ScSlabAllocatorHeader *next;
 };
 
@@ -38,8 +32,8 @@ struct ScSlab {
 	 * O(n) operation of allocating all the headers
 	 */
 	struct ScSlabAllocatorHeader *free_list;
+	size_t bump;
 
-	uint8_t flags;
 	uintptr_t *memory;
 };
 
@@ -80,12 +74,6 @@ void *scSlabAllocatorAllocate(
  */
 void *scSlabAllocatorAllocateOnSlab(
 		struct ScSlabAllocator *alloc, struct ScSlab *slab);
-
-/**
- * frees a block on a particular slab
- */
-void scSlabAllocatorFreeOnSlab(
-		struct ScSlabAllocator *alloc, struct ScSlab *slab, void *mem);
 
 /**
  * frees memory on the slab

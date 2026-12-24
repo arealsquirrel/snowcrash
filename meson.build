@@ -2,7 +2,7 @@
 project(
   'snowcrash engine', 
   ['c', 'cpp'],
-  default_options : ['c_std=c17']
+  default_options : ['c_std=c17', 'b_lundef=false', 'b_sanitize=address']
 )
 
 sc_project_includes = []
