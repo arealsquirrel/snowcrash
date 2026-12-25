@@ -1,0 +1,18 @@
+
+We want our users to be able to build their own game engine basicly
+they should be able to use our core to hook in modules.
+
+the core must be able to 
+    - track memory allocations
+    - manage resources (any object used by the engine that uses some sort of constructor and destructor)
+        - load dll's
+        - parse config files
+        - provide fast and easy access to engine and IO made resources
+    - reflection
+        - turning all the things we wanna reflect into reflected classes
+    - debug printing and logging
+        - we want to be able to log at various levels, but we also wanna log to files
+        - assertions
+    - profiling - tracy...
+    - math library
+    - strings and hashed strings

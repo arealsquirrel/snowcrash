@@ -99,7 +99,7 @@ void *scSlabAllocatorAllocateOnSlab(
 	return (void*)header; 
 }
 
-struct ScSlab *scSlabAllocatorGetSlab(struct ScSlabAllocator *alloc, void *mem) {
+struct ScSlab *scSlabAllocatorGetSlab(void *mem) {
 	struct ScSlab *s = (struct ScSlab *)((uintptr_t)mem & ~(uintptr_t)(SC_SLAB_ALLOC_PAGE_SIZE - 1));
 	return s;
 }
@@ -168,4 +168,3 @@ void scAllocatorToString(struct ScSlabAllocator *alloc, size_t buf_size, char *s
 			"[active objects: %i, slabs: %i, obj size: %i, obj p slab: %u]", 
 			alloc->active_objects, alloc->slab_count, alloc->object_size, alloc->objects_per_slab);
 }
-

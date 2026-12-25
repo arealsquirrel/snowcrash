@@ -74,7 +74,7 @@ static void test_get_slab_returns_containing_slab(void **state)
     void *object = scSlabAllocatorAllocate(&allocator);
     assert_non_null(object);
 
-    struct ScSlab *slab = scSlabAllocatorGetSlab(&allocator, object);
+    struct ScSlab *slab = scSlabAllocatorGetSlab(object);
     assert_non_null(slab);
     assert_ptr_equal(slab, allocator.partial_list);
     assert_true((uintptr_t)object >= (uintptr_t)slab->memory);
