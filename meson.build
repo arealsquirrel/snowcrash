@@ -8,6 +8,8 @@ project(
 sc_project_includes = []
 sc_project_deps = []
 sc_project_links = []
+sc_build_args = []
 
 subdir('engine')
 subdir('test')
+subdir('sandbox')

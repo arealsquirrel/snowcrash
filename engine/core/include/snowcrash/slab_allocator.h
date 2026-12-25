@@ -26,11 +26,6 @@ struct ScSlab {
 	struct ScSlab *next;
 	uint8_t allocated_count;
 
-	/*
-	 * we are using a modified free list, where we allocate new blocks
-	 * and headers when the free list runs out so we don't have the upfront
-	 * O(n) operation of allocating all the headers
-	 */
 	struct ScSlabAllocatorHeader *free_list;
 	size_t bump;
 
@@ -74,6 +69,9 @@ void *scSlabAllocatorAllocate(
  */
 void *scSlabAllocatorAllocateOnSlab(
 		struct ScSlabAllocator *alloc, struct ScSlab *slab);
+
+void scSlabAllocatorAllocateBatch(
+		struct ScSlabAllocator *alloc, void **objects, size_t count);
 
 /**
  * frees memory on the slab

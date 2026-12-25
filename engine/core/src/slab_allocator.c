@@ -109,12 +109,32 @@ void *scSlabAllocatorAllocate(struct ScSlabAllocator *alloc) {
 		return scSlabAllocatorAllocateOnSlab(alloc, alloc->partial_list);
 	}
 
-	struct ScSlab *slab = scSlabAllocatorNewSlab(alloc);
-	return scSlabAllocatorAllocateOnSlab(alloc, slab);
+	return scSlabAllocatorAllocateOnSlab(alloc, scSlabAllocatorNewSlab(alloc));
+}
+
+void scSlabAllocatorAllocateBatch(
+		struct ScSlabAllocator *alloc, void **objects, size_t count) {
+
+	size_t i = 0;
+	while(i < count) {
+		struct ScSlab *slab = alloc->partial_list;
+
+		if(slab == NULL) {
+			// no more slabs in the partial list
+			slab = scSlabAllocatorNewSlab(alloc);
+		}
+
+		for(void *mem = scSlabAllocatorAllocateOnSlab(alloc, slab); mem != NULL; mem = scSlabAllocatorAllocateOnSlab(alloc, slab)) {
+			objects[i++] = mem;
+
+			if(i == count)
+				return;
+		}
+	}
 }
 
 void scSlabAllocatorFree(struct ScSlabAllocator *alloc, void* mem) {
-	struct ScSlab *slab = scSlabAllocatorGetSlab(alloc, mem);
+	struct ScSlab *slab = (struct ScSlab *)((uintptr_t)mem & ~(uintptr_t)(SC_SLAB_ALLOC_PAGE_SIZE - 1));
 	struct ScSlabAllocatorHeader *header = (struct ScSlabAllocatorHeader*)(mem);
 
 	header->next = slab->free_list;

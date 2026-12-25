@@ -255,6 +255,22 @@ static void test_destroy_slab_unlinks_and_updates_count(void **state)
     assert_null(first->next);
 }
 
+static void test_slab_allocate_batch(void **state) {
+    (void)state;
+
+	size_t count = 10000;
+
+	void *objects[count];
+	scSlabAllocatorAllocateBatch(&allocator, (void*)objects, count);
+
+    for (size_t i = 0; i < count; ++i) {
+        for (size_t j = i + 1; j < count; ++j) {
+			memset(objects[j], 0xAB, TEST_OBJECT_SIZE);
+            assert_ptr_not_equal(objects[i], objects[j]);
+        }
+    }
+}
+
 static void test_allocator_to_string_reports_state(void **state)
 {
     (void)state;
@@ -305,6 +321,9 @@ int main(void)
             setup_allocator, teardown_allocator),
         cmocka_unit_test_setup_teardown(
             test_allocator_to_string_reports_state,
+            setup_allocator, teardown_allocator),
+        cmocka_unit_test_setup_teardown(
+            test_slab_allocate_batch,
             setup_allocator, teardown_allocator),
     };
 
